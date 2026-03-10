@@ -1,36 +1,45 @@
-[![progress-banner](https://backend.codecrafters.io/progress/dns-server/9d81cdd3-54a6-43f2-a9b3-201ea81ba06d)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
-
-This is a starting point for C++ solutions to the
-["Build Your Own DNS server" Challenge](https://app.codecrafters.io/courses/dns-server/overview).
-
-In this challenge, you'll build a DNS server that's capable of parsing and
-creating DNS packets, responding to DNS queries, handling various record types
-and doing recursive resolve. Along the way we'll learn about the DNS protocol,
-DNS packet format, root servers, authoritative servers, forwarding servers,
-various record types (A, AAAA, CNAME, etc) and more.
-
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
-
-# Passing the first stage
-
-The entry point for your `your_program.sh` implementation is in `src/main.cpp`.
-Study and uncomment the relevant code, and push your changes to pass the first
-stage:
-
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+# DNS Server in C++
+A DNS server implementation in C++ that handles recursive resolution, various record types, and packet parsing. Built as a learning project to get deeper into networking and systems programming.
+## What it does
+- parses DNS packets from raw bytes
+- handles A, AAAA, CNAME, MX, NS, and other common record types
+- performs recursive resolution against root and authoritative servers
+- responds to DNS queries with the appropriate answers
+This was my way of understanding how DNS actually works under the hood. Reading RFC 1035 and implementing the protocol piece by piece taught me more about networking than any textbook did.
+## Why C++
+I wanted to build something in C++ that wasn't a game or a graphics demo. DNS is a good fit because:
+- packet parsing requires careful memory handling
+- recursive resolution involves a lot of async-style state management
+- it forces you to think about buffers, sockets, and protocol details
+## What I learned
+- DNS packet structure and wire format
+- how recursive resolvers chase down answers
+- the difference between authoritative and caching servers
+- handling UDP/TCP sockets in a systems language
+- why DNS caching matters and how TTLs work
+## Build and run
+```bash
+# with cmake
+mkdir build && cd build
+cmake ..
+make
+./dns_server
+# or use the provided script
+./your_program.sh
 ```
-
-Time to move on to the next stage!
-
-# Stage 2 & beyond
-
-Note: This section is for stages 2 and beyond.
-
-1. Ensure you have `cmake` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.cpp`.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+The server binds to port 53 and responds to queries.
+## What's here
+```
+src/
+  main.cpp       - entry point and server loop
+  dns/           - packet parsing and record types
+  resolver/      - recursive resolution logic
+  cache/         - basic caching implementation
+```
+## Limitations
+This is a learning project, not production software. It doesn't handle:
+- DNSSEC validation
+- zone transfers
+- high-performance concurrency
+- complex record types
+But it does answer basic queries and demonstrates the core DNS concepts.
