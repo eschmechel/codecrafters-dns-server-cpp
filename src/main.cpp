@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdint>
 #include <cstring>
 #include <sys/socket.h>
 #include <netinet/in.h>
