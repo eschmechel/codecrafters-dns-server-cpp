@@ -1,45 +1,49 @@
-# DNS Server in C++
-A DNS server implementation in C++ that handles recursive resolution, various record types, and packet parsing. Built as a learning project to get deeper into networking and systems programming.
+# DNS Forwarder in C++
+
+A small DNS server that parses packets by hand and forwards queries to another resolver over UDP. I built it for the CodeCrafters DNS challenge to get deeper into networking and systems programming.
+
 ## What it does
-- parses DNS packets from raw bytes
-- handles A, AAAA, CNAME, MX, NS, and other common record types
-- performs recursive resolution against root and authoritative servers
-- responds to DNS queries with the appropriate answers
-This was my way of understanding how DNS actually works under the hood. Reading RFC 1035 and implementing the protocol piece by piece taught me more about networking than any textbook did.
+
+- Parses the DNS header and question section from raw bytes, including compressed names
+- Splits a query with several questions into one packet per question, since it forwards them one at a time
+- Copies the resolver's answers into a single reply
+
+Without a resolver it runs in test mode and answers every question with `8.8.8.8`.
+
 ## Why C++
-I wanted to build something in C++ that wasn't a game or a graphics demo. DNS is a good fit because:
-- packet parsing requires careful memory handling
-- recursive resolution involves a lot of async-style state management
-- it forces you to think about buffers, sockets, and protocol details
+
+I wanted to build something in C++ that wasn't a game or a graphics demo. DNS makes you think about buffers, sockets and what each bit in a packet means.
+
 ## What I learned
-- DNS packet structure and wire format
-- how recursive resolvers chase down answers
-- the difference between authoritative and caching servers
-- handling UDP/TCP sockets in a systems language
-- why DNS caching matters and how TTLs work
+
+- How a DNS packet is laid out on the wire
+- How name compression works, and why following pointers needs a jump limit
+- Working with UDP sockets in C++
+
 ## Build and run
+
+You need CMake and a compiler with C++23 support.
+
 ```bash
-# with cmake
-mkdir build && cd build
-cmake ..
-make
-./dns_server
-# or use the provided script
-./your_program.sh
+cmake -B build -S .
+cmake --build build
+./build/dns-server --resolver 1.1.1.1:53
 ```
-The server binds to port 53 and responds to queries.
-## What's here
+
+It listens on UDP port 2053. To try it from another terminal:
+
+```bash
+dig @127.0.0.1 -p 2053 example.com
 ```
-src/
-  main.cpp       - entry point and server loop
-  dns/           - packet parsing and record types
-  resolver/      - recursive resolution logic
-  cache/         - basic caching implementation
-```
+
+All the code is in `src/main.cpp`.
+
 ## Limitations
-This is a learning project, not production software. It doesn't handle:
-- DNSSEC validation
-- zone transfers
-- high-performance concurrency
-- complex record types
-But it does answer basic queries and demonstrates the core DNS concepts.
+
+This is a learning project, so don't point your machine's DNS at it.
+
+- It doesn't resolve names itself or cache anything. The resolver does that work.
+- UDP only, with 512-byte packets
+- Handles one query at a time, with no timeout if the resolver doesn't answer
+- Every reply carries response code 4 (not implemented), even when the answer is right
+- The answer count is set to the number of questions, so a name with several records comes back with the wrong count
